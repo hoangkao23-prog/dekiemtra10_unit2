@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đề Khảo Sát Chất Lượng Tiếng Anh 10 - Unit 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            overflow: hidden; /* Ngăn cuộn toàn trang để dùng split view */
+            user-select: none; /* Chống bôi đen copy */
+        }
+        
+        /* Layout cho màn hình lớn (Chia đôi) */
+        @media (min-width: 768px) {
+            .test-container {
+                display: flex;
+                height: 100vh;
+                height: 100dvh;
+            }
+            .reading-panel {
+                flex: 1;
+                overflow-y: auto;
+                padding: 2rem;
+                background-color: #ffffff;
+                border-right: 1px solid #e5e7eb;
+            }
+            .question-panel {
+                flex: 1;
+                overflow-y: auto;
+                padding: 2rem;
+                background-color: #f9fafb;
+            }
+        }
+
+        /* Layout cho màn hình nhỏ (Mobile - Xếp chồng) */
+        @media (max-width: 767px) {
+            body {
+                overflow: auto; /* Cho phép cuộn trên mobile */
+            }
+            .test-container {
+                display: block;
+                height: auto;
+            }
+            .reading-panel, .question-panel {
+                padding: 1rem;
+                width: 100%;
+            }
+            .question-panel {
+                border-top: 2px solid #e5e7eb;
+            }
+        }
+
+        /* Styling cho text */
+        .reading-text {
+            line-height: 1.8;
+            font-size: 1.05rem;
+            color: #374151;
+        }
+
+        /* Custom Radio Button */
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: white;
+        }
+        .option-label:hover {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+        }
+        .option-input:checked + .option-label {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .option-input {
+            display: none;
+        }
+        .option-letter {
+            font-weight: 600;
+            margin-right: 0.75rem;
+            color: #4b5563;
+        }
+        .option-input:checked + .option-label .option-letter {
+            color: #1d4ed8;
+        }
+        
+        /* Timer sticky */
+        .timer-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #1e3a8a;
+            color: white;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Cảnh báo vi phạm */
+        .warning-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(239, 68, 68, 0.95);
+            z-index: 100;
+            color: white;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .screen-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #f3f4f6;
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        /* Để header không đè lên content */
+        .content-wrapper {
+            margin-top: 3rem; /* Chiều cao của timer bar */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="screen-overlay flex">
+        <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+            <h1 class="text-2xl font-bold text-center text-blue-800 mb-6">ĐỀ KHẢO SÁT CHẤT LƯỢNG TIẾNG ANH 10</h1>
+            <p class="text-gray-600 mb-4 text-center">Nội dung: Unit 2 (Humans and the Environment)<br>Thời gian: 60 phút</p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Họ và tên đầy đủ</label>
+                    <input type="text" id="student-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Lớp</label>
+                    <input type="text" id="student-class" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Ví dụ: 10A1">
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg text-sm text-yellow-800 border border-yellow-200">
+                    <p class="font-bold mb-1"><i class="fas fa-exclamation-triangle mr-1"></i> Lưu ý quy chế thi:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Bài thi yêu cầu làm việc ở chế độ toàn màn hình (Fullscreen).</li>
+                        <li><strong>KHÔNG</strong> mở tab khác, chuyển cửa sổ hoặc thu nhỏ trình duyệt.</li>
+                        <li>Hệ thống sẽ ghi nhận vi phạm nếu bạn rời khỏi màn hình thi.</li>
+                    </ul>
+                </div>
+                <button onclick="startTest()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md">
+                    BẮT ĐẦU LÀM BÀI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="warning-overlay" class="warning-overlay">
+        <i class="fas fa-hand-paper text-6xl mb-4"></i>
+        <h2 class="text-3xl font-bold mb-2">CẢNH BÁO VI PHẠM!</h2>
+        <p class="text-xl mb-6">Bạn đã rời khỏi màn hình làm bài thi.</p>
+        <p class="mb-6">Hành động này đã được ghi nhận lại.</p>
+        <button onclick="resumeTest()" class="bg-white text-red-600 font-bold py-3 px-8 rounded-lg hover:bg-gray-100 transition duration-300 shadow-md">
+            TÔI HIỂU, QUAY LẠI BÀI THI
+        </button>
+    </div>
+
+    <div id="test-area" class="hidden">
+        <!-- Header / Timer -->
+        <div class="timer-bar">
+            <div class="font-semibold" id="student-info-display">Thí sinh: </div>
+            <div class="flex items-center gap-4">
+                <div class="font-bold text-lg flex items-center gap-2">
+                    <i class="far fa-clock"></i> <span id="time-display">60:00</span>
+                </div>
+                <button onclick="submitTest(false)" class="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded font-medium transition text-sm">
+                    Nộp bài
+                </button>
+            </div>
+        </div>
+
+        <div class="test-container content-wrapper">
+            <div class="reading-panel">
+                <h2 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">READING TEXTS</h2>
+                
+                <div class="mb-8">
+                    <h3 class="font-bold mb-2">Part 1: Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 1 to 6.</h3>
+                    <div class="reading-text bg-gray-50 p-4 rounded-lg border">
+                        <h4 class="font-bold text-center mb-2">Adopting a Green Lifestyle</h4>
+                        More and more people are choosing to adopt a green lifestyle. It is a choice we make to change to a greener and more (1) ______ lifestyle. There are many simple things you can do to become an eco-friendly person. First, remember to turn off your household (2) ______ when they are not in use. This is one of the easiest ways to save energy and reduce your carbon footprint. Second, you should bring a reusable bag when you go shopping instead of buying bottled water or using plastic bags. This really helps the environment because it takes many years for plastic (3) ______ to break down into small pieces. Finally, try to recycle as much as possible. This prevents pollution because it reduces the need to collect new raw materials and protects natural resources. If everyone makes small changes in their daily habits, the environment (4) ______ significantly. Next month, our school (5) ______ a Go Green Weekend to encourage students to protect the environment. We hope that many practical activities (6) ______ by the students to make our school greener.
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="font-bold mb-2">Part 2: Read the following announcement and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 7 to 12.</h3>
+                    <div class="reading-text bg-gray-50 p-4 rounded-lg border">
+                        <h4 class="font-bold text-center mb-2">Go Green Club Announcement</h4>
+                        Are you passionate about protecting our planet? The Go Green Club is welcoming new members! Our club was set (7) ______ by the Youth Union with the aim to improve our school environment and encourage students to adopt a greener lifestyle.<br><br>
+                        This weekend, we are going to clean up the school right after the opening ceremony. The club members (8) ______ the rubbish in the schoolyard and put it into the correct bins. We believe that this activity will help to raise local people's (9) ______ of environmental issues.<br><br>
+                        In the future, we (10) ______ more activities such as planting trees and collecting used items for recycling. A detailed report of the event (11) ______ by the Media Team next Monday. If you are keen on reducing your carbon (12) ______ and making a positive impact, come and join us!
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h3 class="font-bold mb-2">Part 3: Read the passage and mark the letter A, B, C or D on your answer sheet to indicate the best answer to each of the following questions from 18 to 22.</h3>
+                    <div class="reading-text bg-gray-50 p-4 rounded-lg border">
+                        It is not difficult to reduce your carbon footprint. You can do it by making your daily activities eco-friendly. (18) ______. The less hot water you use, the less energy is needed to heat the water. (19) ______. Walking or cycling not only reduces harmful emissions but also improves your physical health. Furthermore, you should turn off electrical appliances when they are not in use. (20) ______. You can also consider buying organic food. (21) ______. By avoiding products grown with harmful chemicals, you protect both the soil and your own health. (22) ______.
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="font-bold mb-2">Part 4: Read the following passage and mark the letter A, B, C, D on your answer sheet to indicate the best answer to each of the following questions from 23 to 30.</h3>
+                    <div class="reading-text bg-gray-50 p-4 rounded-lg border">
+                        To address the growing concerns about global warming and environmental degradation, many schools have started implementing 'Green Living' programmes. The primary goal of these initiatives is to educate students on how to adopt a sustainable lifestyle early in life.<br><br>
+                        One major focus is reducing plastic waste. Students are encouraged to use refillable water bottles instead of buying single-use plastic ones. This really helps the environment because it takes many years for plastic waste to break down into small pieces. Another critical area is energy conservation. Teachers constantly remind students to turn off lights, fans, and smartboards when leaving the classrooms. Some schools have even installed solar panels to provide a clean source of electricity, which significantly reduces the school's carbon footprint.<br><br>
+                        Furthermore, many student-led clubs organise monthly clean-up events and tree-planting activities. During these events, students collect litter around the neighbourhood and plant trees in local parks. Planting trees is highly beneficial as it provides shade, fresh air, and helps absorb carbon dioxide from the atmosphere. These clubs also run campaigns to raise awareness among local residents about the importance of sorting rubbish and recycling. Through these hands-on experiences, students not only learn about environmental issues but also develop a sense of responsibility towards their community.
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="font-bold mb-2">Part 5: Read the following passage and mark the letter A, B, C, D on your answer sheet to indicate the best answer to each of the following questions from 31 to 40.</h3>
+                    <div class="reading-text bg-gray-50 p-4 rounded-lg border">
+                        Carbon footprint is a term used to describe the total amount of greenhouse gases, specifically carbon dioxide (CO2), that are generated by our actions. Globally, the average carbon footprint per person is more than 4 tons per year. Too much CO2 in the Earth's atmosphere acts like a blanket, trapping heat and causing global temperatures to rise. This phenomenon, known as global warming, can lead to increased air pollution, extreme weather events, and the destruction of the natural world.<br><br>
+                        While large-scale industrial activities are major contributors, individual habits also play a significant role. Every time we drive a car powered by petrol, use electricity generated from coal, or even throw away food, we add to our carbon footprint. For instance, food waste in landfills produces methane, a greenhouse gas that is even more potent than CO2. Therefore, estimating and managing how much energy our appliances use, how much we drive, and how much we recycle is crucial.<br><br>
+                        Fortunately, there are numerous practical ways to cut down on emissions. Transitioning to renewable energy sources, such as wind or solar power, is highly effective. On a personal level, individuals can make a difference by adopting a greener lifestyle. Buying organic products grown without harmful chemicals, using reusable bags, and setting up more rubbish bins in public places are positive steps. Moreover, a major shift towards public transport, cycling, or walking can drastically reduce the exhaust fumes released into the air. By making these mindful choices, we can protect natural resources and ensure a healthier planet for future generations.
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-panel" id="questions-container">
+                <h2 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">QUESTIONS</h2>
+                <!-- Các câu hỏi sẽ được render bằng JS vào đây -->
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen-overlay hidden">
+        <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl text-center">
+            <i class="fas fa-check-circle text-5xl text-green-500 mb-4"></i>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">NỘP BÀI THÀNH CÔNG</h1>
+            <p class="text-gray-600 mb-6">Cảm ơn <span id="res-name" class="font-bold"></span> lớp <span id="res-class" class="font-bold"></span> đã hoàn thành bài thi.</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <p class="text-sm text-blue-600 font-semibold mb-1">ĐIỂM SỐ</p>
+                    <p class="text-4xl font-bold text-blue-800" id="res-score">0.0</p>
+                    <p class="text-sm text-gray-500">trên 10</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                    <p class="text-sm text-green-600 font-semibold mb-1">SỐ CÂU ĐÚNG</p>
+                    <p class="text-4xl font-bold text-green-800"><span id="res-correct">0</span>/<span id="res-total">40</span></p>
+                    <p class="text-sm text-gray-500">câu hỏi</p>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-lg text-left mb-6 border">
+                <h3 class="font-bold text-lg mb-2 text-gray-800 border-b pb-2"><i class="fas fa-comment-dots mr-2"></i>Nhận xét từ hệ thống:</h3>
+                <p id="res-feedback" class="text-gray-700 leading-relaxed"></p>
+            </div>
+
+            <div id="saving-status" class="text-sm font-medium text-blue-600 mb-4 flex items-center justify-center gap-2">
+                <i class="fas fa-spinner fa-spin"></i> Đang lưu kết quả lên hệ thống...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CẤU HÌNH ---
+        // THAY THẾ URL DƯỚI ĐÂY BẰNG URL WEB APP GOOGLE SCRIPT CỦA BẠN
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyE31BIClhCdeL8zl8JU5X9i3N3qhjSzluhCDYj79RACMhXQ9O2mJJmnLpW6s0paSRn/exec'; 
+        const TEST_TIME_MINUTES = 60;
+        
+        // --- DỮ LIỆU CÂU HỎI ---
+        // Đáp án đúng luôn ở vị trí đầu tiên (index 0) trong mảng options.
+        // JS sẽ tự động xáo trộn mảng này khi render.
+        const rawQuestions = [
+            // Guided Cloze 1
+            { id: 1, text: "Question 1. (Adopting a Green Lifestyle)", options: ["sustainable", "dangerous", "harmful", "polluted"] },
+            { id: 2, text: "Question 2.", options: ["appliances", "applications", "instruments", "equipment"] },
+            { id: 3, text: "Question 3.", options: ["waste", "energy", "resource", "footprint"] },
+            { id: 4, text: "Question 4.", options: ["will be improved", "is improved", "improves", "going to improve"] },
+            { id: 5, text: "Question 5.", options: ["is going to organise", "will organise", "organised", "is organised"] },
+            { id: 6, text: "Question 6.", options: ["will be carried out", "carried out", "are carrying out", "will carry out"] },
+            
+            // Guided Cloze 2
+            { id: 7, text: "Question 7. (Go Green Club Announcement)", options: ["up", "off", "out", "in"] },
+            { id: 8, text: "Question 8.", options: ["will pick up", "are picked up", "pick up", "was picked up"] },
+            { id: 9, text: "Question 9.", options: ["awareness", "knowledge", "attention", "understanding"] },
+            { id: 10, text: "Question 10.", options: ["are going to organise", "organise", "are organised", "will be organised"] },
+            { id: 11, text: "Question 11.", options: ["will be produced", "will produce", "produces", "is going to produce"] },
+            { id: 12, text: "Question 12.", options: ["footprint", "mark", "step", "impact"] },
+            
+            // Arrangement
+            { id: 13, text: "Question 13. Mark the best arrangement...<br>a. First, we will pick up rubbish, bottles, and plastic bags in the central market.<br>b. The club members are going to clean up the areas around our school this weekend.<br>c. By doing this, we can keep our environment clean, beautiful, and safe for everyone.<br>d. Finally, all the collected waste will be sorted and sent to the recycling centre.<br>e. Next, we will water small trees and plant some new flowers along the streets.", options: ["b – a – e – d – c", "a – e – d – b – c", "b – c – a – e – d", "c – b – a – e – d"] },
+            { id: 14, text: "Question 14.<br>a. Mai: I advise you to read books in the library and collect information from different sources.<br>b. Lan: I was asked to give a presentation on climate change next week. What should I do, Mai?<br>c. Mai: You should search for information about the topic on the Internet first.<br>d. Lan: That's a good idea. Then I can decide what to include in the presentation.<br>e. Lan: Are there any other places where I can find reliable data?", options: ["b – c – e – a – d", "b – a – e – c – d", "c – b – e – a – d", "e – c – b – a – d"] },
+            { id: 15, text: "Question 15.<br>a. I am writing to apply for a volunteer position at the Go Green Club.<br>b. I look forward to hearing from you soon.<br>c. Dear Sir or Madam,<br>d. I am very interested in your environmental projects and I am willing to help clean up the park at weekends.<br>e. Yours faithfully, Nguyen Van A.", options: ["c – a – d – b – e", "c – d – a – b – e", "a – c – d – b – e", "c – a – b – d – e"] },
+            { id: 16, text: "Question 16.<br>a. It also includes the emissions of other greenhouse gases from our daily activities.<br>b. Although calculating your carbon footprint can be difficult, you can still estimate it based on how big your family is.<br>c. A carbon footprint is the total amount of CO2 produced by human activities.<br>d. Globally, the average carbon footprint per person is more than 4 tons per year.<br>e. Too much CO2 in the Earth's atmosphere can cause serious problems to the natural world.", options: ["c – a – b – d – e", "c – b – a – d – e", "d – e – c – a – b", "a – c – b – e – d"] },
+            { id: 17, text: "Question 17.<br>a. This will make the street dirty and pollute the local environment.<br>b. There are many things that we should or shouldn't do to live green.<br>c. We shouldn't drop litter in the street because it takes years for the material to break down.<br>d. Instead, we should recycle our used items so that we can protect natural resources.<br>e. Therefore, adopting eco-friendly habits is essential for a sustainable future.", options: ["b – c – a – d – e", "b – d – c – a – e", "c – a – d – b – e", "b – a – c – d – e"] },
+
+            // Paragraph Completion
+            { id: 18, text: "Question 18. Which of the following best fits blank (18)?", options: ["For example, you can take shorter showers.", "However, you should travel by aeroplane more often.", "In addition, people prefer to use plastic bags.", "As a result, the environment will be heavily polluted."] },
+            { id: 19, text: "Question 19. Which of the following best fits blank (19)?", options: ["Instead of using your personal car, you should use public transport as much as possible.", "You should leave the lights on when you go out to save energy.", "Factories are producing more carbon dioxide than ever before.", "Driving a private car is the best way to travel around the city."] },
+            { id: 20, text: "Question 20. Which of the following best fits blank (20)?", options: ["This simple action helps save electricity and reduces your monthly bills.", "This will cause more damage to the ozone layer.", "Household appliances are becoming more and more expensive nowadays.", "People don't usually care about how much energy they consume."] },
+            { id: 21, text: "Question 21. Which of the following best fits blank (21)?", options: ["Organic food is better for us because it is safer and healthier.", "Fast food is very popular among teenagers today.", "You should buy more packaged food to save time cooking.", "Organic farming uses a large amount of chemical fertilizers."] },
+            { id: 22, text: "Question 22. Which of the following best fits blank (22)?", options: ["These simple activities can help reduce your impact on the environment.", "It is impossible for humans to stop climate change.", "Therefore, we should ignore the environmental warnings.", "The government is going to build more coal power plants."] },
+
+            // Reading Comprehension 1
+            { id: 23, text: "Question 23. What is the main idea of the passage? (Green Living programmes)", options: ["The implementation and benefits of 'Green Living' programmes in schools.", "The dangers of plastic waste to the global environment.", "How to install solar panels in modern high schools.", "The reasons why students should join the Go Green Club."] },
+            { id: 24, text: "Question 24. The word \"adopt\" in paragraph 1 is closest in meaning to ______.", options: ["follow and use", "refuse to accept", "invent", "discover"] },
+            { id: 25, text: "Question 25. The word \"This\" in paragraph 2 refers to ______.", options: ["using refillable water bottles", "buying single-use plastic", "reducing energy conservation", "breaking down plastic waste"] },
+            { id: 26, text: "Question 26. According to paragraph 2, why is reducing single-use plastic important?", options: ["Because it takes many years for plastic waste to break down into small pieces.", "Because it provides a clean source of electricity for the school.", "Because refillable bottles are much cheaper than plastic ones.", "Because teachers remind students to do so every day."] },
+            { id: 27, text: "Question 27. The word \"absorb\" in paragraph 3 is opposite in meaning to ______.", options: ["release", "take in", "consume", "swallow"] },
+            { id: 28, text: "Question 28. Which of the following is NOT mentioned as a benefit of planting trees?", options: ["Providing timber for construction", "Providing shade", "Providing fresh air", "Absorb carbon dioxide"] },
+            { id: 29, text: "Question 29. What do student-led clubs do to help local residents?", options: ["They run campaigns to raise awareness about sorting rubbish and recycling.", "They give local residents free refillable water bottles.", "They install solar panels for the houses in the neighbourhood.", "They force people to participate in monthly clean-up events."] },
+            { id: 30, text: "Question 30. Which of the following statements is TRUE according to the passage?", options: ["Schools install solar panels to reduce their carbon footprint.", "Students are advised to buy single-use plastic bottles for convenience.", "Turning off electrical appliances has no effect on energy conservation.", "'Green Living' programmes only focus on planting trees in local parks."] },
+
+            // Reading Comprehension 2
+            { id: 31, text: "Question 31. Which of the following best serves as the title for the passage? (Carbon footprint)", options: ["Understanding and Reducing Our Carbon Footprint", "The Dangers of Methane Gas in Landfills", "How Industrial Activities Destroy the Environment", "The Benefits of Organic Farming"] },
+            { id: 32, text: "Question 32. According to paragraph 1, what is the effect of too much CO2 in the atmosphere?", options: ["It traps heat and causes global temperatures to rise.", "It acts like a blanket to cool down the Earth.", "It reduces air pollution and extreme weather events.", "It helps protect the natural world from destruction."] },
+            { id: 33, text: "Question 33. The phrase \"individual habits\" in paragraph 2 most likely includes ______.", options: ["driving petrol cars, using coal electricity, and wasting food", "large-scale industrial manufacturing and mining", "transitioning to wind and solar power", "setting up public rubbish bins"] },
+            { id: 34, text: "Question 34. The word \"potent\" in paragraph 2 is closest in meaning to ______.", options: ["powerful", "weak", "harmless", "safe"] },
+            { id: 35, text: "Question 35. What happens when food waste is left in landfills according to the passage?", options: ["It produces methane, a strong greenhouse gas.", "It naturally breaks down and fertilizes the soil.", "It helps reduce the overall carbon footprint.", "It generates clean electricity for household appliances."] },
+            { id: 36, text: "Question 36. Which of the following is an example of renewable energy mentioned in paragraph 3?", options: ["Wind and solar power", "Petrol and coal", "Methane gas", "Exhaust fumes"] },
+            { id: 37, text: "Question 37. Which of the following is NOT suggested as a personal step to adopt a greener lifestyle?", options: ["Using electricity generated from coal", "Buying organic products", "Using reusable bags", "Shifting towards public transport or cycling"] },
+            { id: 38, text: "Question 38. What can be inferred from the passage about the fight against global warming?", options: ["Both industrial changes and personal lifestyle choices are necessary.", "Only governments and large industries can solve the problem.", "Calculating the exact carbon footprint of a person is impossible.", "Methane gas is the only greenhouse gas we need to worry about."] },
+            { id: 39, text: "Question 39. Which of the following best paraphrases the bolded sentence in the last paragraph?", options: ["Making careful environmental choices helps preserve natural resources and guarantees a better Earth for the future.", "Future generations will have to make mindful choices to save the natural resources that we have destroyed.", "Natural resources can only be protected if future generations decide to make mindful choices today.", "We must choose to use up all natural resources now so that the planet becomes healthier for our children."] },
+            { id: 40, text: "Question 40. Which of the following statements is FALSE according to the passage?", options: ["The average carbon footprint per person globally is exactly 2 tons per year.", "CO2 traps heat in the atmosphere, leading to global warming.", "Riding a bicycle instead of driving can reduce exhaust fumes.", "Organic products are grown without harmful chemicals."] },
+        ];
+
+        // --- STATE VARIABLES ---
+        let studentData = { name: '', class: '' };
+        let processedQuestions = [];
+        let userAnswers = {};
+        let timeLeft = TEST_TIME_MINUTES * 60;
+        let timerInterval;
+        let violationCount = 0;
+        let isTestRunning = false;
+        let isSubmitted = false;
+
+        // --- HELPER FUNCTIONS ---
+        // Hàm xáo trộn mảng (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- MAIN LOGIC ---
+        function initQuestions() {
+            processedQuestions = rawQuestions.map(q => {
+                // Tạo mảng object chứa text và thuộc tính isCorrect
+                let optionsWithMeta = q.options.map((opt, index) => ({
+                    text: opt,
+                    isCorrect: index === 0 // Theo đề bài, index 0 luôn là đáp án đúng
+                }));
+                // Xáo trộn các phương án
+                return {
+                    id: q.id,
+                    text: q.text,
+                    options: shuffleArray(optionsWithMeta)
+                };
+            });
+
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            let html = '<h2 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">QUESTIONS</h2>';
+            
+            processedQuestions.forEach((q, index) => {
+                html += `
+                <div class="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-100" id="q-block-${q.id}">
+                    <p class="font-bold text-gray-800 mb-3">${q.text}</p>
+                    <div class="space-y-2">
+                `;
+                
+                q.options.forEach((opt, optIndex) => {
+                    const optionId = `q${q.id}_o${optIndex}`;
+                    html += `
+                        <div>
+                            <input type="radio" name="q${q.id}" id="${optionId}" value="${optIndex}" class="option-input" onchange="saveAnswer(${q.id}, ${optIndex})">
+                            <label for="${optionId}" class="option-label">
+                                <span class="option-letter">${letters[optIndex]}.</span>
+                                <span>${opt.text}</span>
+                            </label>
+                        </div>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function saveAnswer(questionId, optionIndex) {
+            userAnswers[questionId] = optionIndex;
+        }
+
+        function requestFullScreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            if(requestFullScreen) {
+                requestFullScreen.call(docEl).catch(err => {
+                    console.log("Error attempting to enable fullscreen:", err.message);
+                });
+            }
+        }
+
+        function startTest() {
+            const name = document.getElementById('student-name').value.trim();
+            const cls = document.getElementById('student-class').value.trim();
+            
+            if (!name || !cls) {
+                alert("Vui lòng nhập đầy đủ Họ tên và Lớp!");
+                return;
+            }
+
+            studentData.name = name;
+            studentData.class = cls;
+            
+            document.getElementById('student-info-display').textContent = `${name} - Lớp: ${cls}`;
+            document.getElementById('login-screen').classList.remove('flex');
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('test-area').classList.remove('hidden');
+            
+            initQuestions();
+            requestFullScreen();
+            
+            isTestRunning = true;
+            timerInterval = setInterval(updateTimer, 1000);
+            setupAntiCheat();
+        }
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitTest(true);
+                return;
+            }
+            
+            timeLeft--;
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            document.getElementById('time-display').textContent = 
+                `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                
+            if (timeLeft < 300) { // Dưới 5 phút
+                document.getElementById('time-display').classList.add('text-red-300', 'animate-pulse');
+            }
+        }
+
+        function setupAntiCheat() {
+            // Phát hiện chuyển tab hoặc thu nhỏ
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState !== "visible" && isTestRunning && !isSubmitted) {
+                    handleViolation();
+                }
+            });
+
+            // Phát hiện thoát fullscreen
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && isTestRunning && !isSubmitted) {
+                    handleViolation();
+                }
+            });
+            document.addEventListener('webkitfullscreenchange', () => {
+                if (!document.webkitFullscreenElement && isTestRunning && !isSubmitted) {
+                    handleViolation();
+                }
+            });
+        }
+
+        function handleViolation() {
+            violationCount++;
+            document.getElementById('warning-overlay').style.display = 'flex';
+            // Không pause timer để phạt thời gian
+        }
+
+        function resumeTest() {
+            document.getElementById('warning-overlay').style.display = 'none';
+            requestFullScreen();
+        }
+
+        function generateFeedback(score, correctCount, total) {
+            let percentage = (correctCount / total) * 100;
+            let text = "";
+            
+            if (percentage >= 90) {
+                text = "Xuất sắc! Kiến thức về Unit 2 (Humans and the Environment) của em rất vững vàng. Cấu trúc câu, từ vựng và kỹ năng đọc hiểu đều rất tốt. Hãy tiếp tục phát huy nhé!";
+            } else if (percentage >= 70) {
+                text = "Khá tốt! Em đã nắm được phần lớn từ vựng và cấu trúc của Unit 2. Tuy nhiên, hãy xem lại cẩn thận hơn ở phần kỹ năng đọc hiểu (Reading Comprehension) để tránh những bẫy nhỏ. Cố gắng hơn nữa để đạt điểm tối đa.";
+            } else if (percentage >= 50) {
+                text = "Đạt yêu cầu. Tuy nhiên, em đang hổng khá nhiều kiến thức về chủ đề Môi trường. Điểm yếu của em có thể nằm ở việc chưa nhớ kỹ từ vựng (ví dụ: carbon footprint, appliances, sustainable...) hoặc kỹ năng phân tích cấu trúc đoạn văn. Cần dành nhiều thời gian hơn để ôn tập Unit 2.";
+            } else {
+                text = "Chưa đạt. Em đang mất gốc kiến thức của Unit 2. Em cần xem lại toàn bộ từ vựng (Glossary) và ngữ pháp của bài học này. Đặc biệt lưu ý kỹ năng đọc hiểu vì em đang chọn sai rất nhiều thông tin cơ bản. Hãy nhờ giáo viên hoặc bạn bè hỗ trợ thêm.";
+            }
+            
+            if (violationCount > 0) {
+                text += `\n\n[Cảnh báo hệ thống]: Em đã có ${violationCount} lần rời khỏi màn hình thi. Hãy nghiêm túc hơn trong quá trình làm bài.`;
+            }
+            
+            return text;
+        }
+
+        function submitTest(isAuto = false) {
+            if (!isAuto && !confirm("Bạn có chắc chắn muốn nộp bài? Bạn sẽ không thể sửa đổi sau khi nộp.")) {
+                return;
+            }
+
+            isTestRunning = false;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+            
+            let correctAnswers = 0;
+            const totalQuestions = processedQuestions.length;
+
+            processedQuestions.forEach(q => {
+                const selectedIndex = userAnswers[q.id];
+                if (selectedIndex !== undefined) {
+                    const isSelectedCorrect = q.options[selectedIndex].isCorrect;
+                    if (isSelectedCorrect) {
+                        correctAnswers++;
+                    }
+                }
+            });
+
+            const score = ((correctAnswers / totalQuestions) * 10).toFixed(2);
+            const feedback = generateFeedback(score, correctAnswers, totalQuestions);
+            const status = violationCount > 0 ? `Vi phạm (${violationCount} lần)` : "Bình thường";
+
+            // Hiển thị kết quả
+            document.getElementById('test-area').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('flex');
+            
+            document.getElementById('res-name').textContent = studentData.name;
+            document.getElementById('res-class').textContent = studentData.class;
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-correct').textContent = correctAnswers;
+            document.getElementById('res-total').textContent = totalQuestions;
+            document.getElementById('res-feedback').innerText = feedback;
+
+            // Gửi dữ liệu về Google Sheets
+            sendDataToGoogleSheet({
+                name: studentData.name,
+                studentClass: studentData.class,
+                score: score,
+                correctAnswers: correctAnswers,
+                totalQuestions: totalQuestions,
+                feedback: feedback,
+                status: status
+            });
+        }
+
+        function sendDataToGoogleSheet(data) {
+            const statusDiv = document.getElementById('saving-status');
+            
+            // Nếu chưa có URL thì mô phỏng thành công
+            if(GOOGLE_SCRIPT_URL.includes('XXXXXXXXXX')) {
+                setTimeout(() => {
+                    statusDiv.innerHTML = '<i class="fas fa-check text-green-600"></i> <span class="text-green-600">Lưu kết quả cục bộ (Vui lòng cấu hình URL Google Script để lưu online).</span>';
+                }, 1500);
+                return;
+            }
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Dùng no-cors để tránh lỗi CORS policy từ google script
+                cache: 'no-cache',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                // Do dùng mode no-cors, fetch luôn trả về status opaque (không lấy được nội dung thật)
+                // Ta cứ coi như thành công nếu fetch không văng lỗi network
+                statusDiv.innerHTML = '<i class="fas fa-check text-green-600"></i> <span class="text-green-600">Đã lưu kết quả lên hệ thống thành công!</span>';
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                statusDiv.innerHTML = '<i class="fas fa-times text-red-600"></i> <span class="text-red-600">Lỗi lưu kết quả. Vui lòng chụp màn hình báo cho giáo viên.</span>';
+            });
+        }
+    </script>
+</body>
+</html>
